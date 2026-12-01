@@ -1,0 +1,36 @@
+FONTLOG for Dindon
+==================
+
+This file provides detailed information on the Dindon font software.
+
+Basic font information
+----------------------
+Dindon is D-DIN, Datto Inc.'s open revival of DIN 1451 (design Charles Nix,
+Monotype), renamed because D-DIN, D-DIN Condensed and D-DIN Expanded are
+Reserved Font Names: Dindon, Dindon Condensed and Dindon Expanded. It is
+being extended with the letters Polish and Turkish need. Licensed under the
+SIL Open Font License 1.1 (OFL.txt). D-DIN's own FONTLOG is in upstream/.
+
+ChangeLog
+---------
+2026-12-01 (explodi) Dindon version 1.000
+- Built from the D-DIN v1.0 TrueType files (D-DIN_complete-v1.0.zip,
+  SHA-256 bbc88b21334fd0a7912d92c6ac21249937c17e5b514ae33965b8e910198c075e,
+  from Fedora's d-din-fonts-1.0-22.fc45 source package, since datto.com no
+  longer serves it) by build.py with fontTools.
+- Renamed every name-table entry: D-DIN -> Dindon, D-DIN Condensed ->
+  Dindon Condensed, D-DIN Expanded -> Dindon Expanded; version 1.000.
+  Glyphs, metrics and features are unchanged.
+
+Acknowledgements
+----------------
+N: Charles Nix
+D: D-DIN, for Datto Inc. (Monotype)
+
+N: Datto Inc.
+W: https://www.datto.com/fonts/d-din
+D: Commissioned D-DIN and released it under the SIL OFL 1.1
+
+N: explodi
+W: https://github.com/explodi/dindon
+D: Dindon
