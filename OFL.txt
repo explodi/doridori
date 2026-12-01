@@ -1,6 +1,6 @@
 Copyright (c) 2017, Datto Inc. (https://www.datto.com/fonts/d-din),
 with Reserved Font Names "D-DIN", "D-DIN Condensed" and "D-DIN Expanded".
-Copyright (c) 2026, explodi (https://github.com/explodi/dindon).
+Copyright (c) 2026, explodi (https://github.com/explodi/doridori).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at: 

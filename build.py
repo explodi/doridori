@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Build Dindon from the unmodified D-DIN files in upstream/.
+"""Build Doridori from the unmodified D-DIN files in upstream/.
 
-Dindon is D-DIN (Datto Inc., design Charles Nix, SIL OFL 1.1) under a name of
+Doridori is D-DIN (Datto Inc., design Charles Nix, SIL OFL 1.1) under a name of
 its own: D-DIN, D-DIN Condensed and D-DIN Expanded are Reserved Font Names,
 so a version with added glyphs cannot carry them. Every glyph, metric and
 feature is D-DIN's; build.py renames each style and writes it to fonts/.
 
-  D-DIN            -> Dindon            (Regular, Bold, Italic)
-  D-DIN Condensed  -> Dindon Condensed  (Regular, Bold)
-  D-DIN Expanded   -> Dindon Expanded   (Regular, Bold, Italic)
+  D-DIN            -> Doridori            (Regular, Bold, Italic)
+  D-DIN Condensed  -> Doridori Condensed  (Regular, Bold)
+  D-DIN Expanded   -> Doridori Expanded   (Regular, Bold, Italic)
 
-  python3 build.py            fonts/Dindon*.{ttf,woff2}
+  python3 build.py            fonts/Doridori*.{ttf,woff2}
 
 Needs fontTools (and brotli for WOFF2): pip install fonttools brotli
 """
@@ -27,14 +27,14 @@ COPYRIGHT = "Copyright (c) 2017, Datto Inc. Copyright (c) 2026, explodi."
 
 # upstream file -> (family, style); the family is what replaces each Reserved Font Name.
 STYLES = {
-    "D-DIN.ttf": ("Dindon", "Regular"),
-    "D-DIN-Bold.ttf": ("Dindon", "Bold"),
-    "D-DIN-Italic.ttf": ("Dindon", "Italic"),
-    "D-DINCondensed.ttf": ("Dindon Condensed", "Regular"),
-    "D-DINCondensed-Bold.ttf": ("Dindon Condensed", "Bold"),
-    "D-DINExp.ttf": ("Dindon Expanded", "Regular"),
-    "D-DINExp-Bold.ttf": ("Dindon Expanded", "Bold"),
-    "D-DINExp-Italic.ttf": ("Dindon Expanded", "Italic"),
+    "D-DIN.ttf": ("Doridori", "Regular"),
+    "D-DIN-Bold.ttf": ("Doridori", "Bold"),
+    "D-DIN-Italic.ttf": ("Doridori", "Italic"),
+    "D-DINCondensed.ttf": ("Doridori Condensed", "Regular"),
+    "D-DINCondensed-Bold.ttf": ("Doridori Condensed", "Bold"),
+    "D-DINExp.ttf": ("Doridori Expanded", "Regular"),
+    "D-DINExp-Bold.ttf": ("Doridori Expanded", "Bold"),
+    "D-DINExp-Italic.ttf": ("Doridori Expanded", "Italic"),
 }
 
 
@@ -51,7 +51,7 @@ def rename(font: TTFont, family: str, style: str) -> None:
         5: f"Version {VERSION}",
         6: postscript,
         7: "",
-        11: "https://github.com/explodi/dindon",
+        11: "https://github.com/explodi/doridori",
         13: "This Font Software is licensed under the SIL Open Font License, Version 1.1.",
         14: "https://openfontlicense.org",
     }
