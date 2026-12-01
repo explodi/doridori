@@ -7,12 +7,28 @@ Basic font information
 ----------------------
 Doridori is D-DIN, Datto Inc.'s open revival of DIN 1451 (design Charles Nix,
 Monotype), renamed because D-DIN, D-DIN Condensed and D-DIN Expanded are
-Reserved Font Names: Doridori, Doridori Condensed and Doridori Expanded. It is
-being extended with the letters Polish and Turkish need. Licensed under the
+Reserved Font Names: Doridori, Doridori Condensed and Doridori Expanded, with
+the letters Polish and Turkish need and D-DIN lacks. Licensed under the
 SIL Open Font License 1.1 (OFL.txt). D-DIN's own FONTLOG is in upstream/.
 
 ChangeLog
 ---------
+2026-12-01 (explodi) Doridori version 1.100
+- Added to every style, by build.py from the style's own outlines:
+  Ą ą Ć ć Ę ę Ł ł Ń ń Ś ś Ź ź Ż ż (Polish) and Ğ ğ İ Ş ş (Turkish), each a
+  composite of D-DIN's own letter and a mark. The acute is D-DIN's (that of
+  É é), the dot its dot accent, the cedilla its cedilla, placed under S and s
+  as under C and c. The breve (U+02D8, U+0306) is a half ring 1.25 times as
+  wide as D-DIN's ring, with its stroke; the ogonek (U+02DB, U+0328) a
+  straight stroke and a circular arc with the ring's stroke, as deep as the
+  cedilla; Ł ł carry a bar as thick as the hyphen, rising at 28°. Marks above
+  sit where D-DIN centres its acute and dieresis, at its own heights, along
+  the slant in the italics.
+- The new letters join their base letters' kerning; OS/2 declares the
+  Latin 2 and Turkish code pages and the Latin Extended-A range.
+- Fixed head.modified (2026-12-01), so a build is reproducible.
+- No glyph of D-DIN's was changed.
+
 2026-12-01 (explodi) Doridori version 1.000
 - Built from the D-DIN v1.0 TrueType files (D-DIN_complete-v1.0.zip,
   SHA-256 bbc88b21334fd0a7912d92c6ac21249937c17e5b514ae33965b8e910198c075e,
