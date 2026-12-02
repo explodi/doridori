@@ -14,14 +14,17 @@ so a version that learns new letters needs a name of its own: *Doridori*.
 
 It is the lettering of the jail sign in *Escape from Montegrande*.
 
-![ŁÓDŹ · GDAŃSK · ŚWINOUJŚCIE / İZMİR · ÇANAKKALE · MUĞLA](specimen.png)
+![ŁÓDŹ · GDAŃSK · ŚWINOUJŚCIE / İZMİR · ÇANAKKALE · MUĞLA / ТЮРЬМА ОКРУГА MONTEGRANDE / В'ЯЗНИЦЯ ОКРУГУ MONTEGRANDE](specimen.png)
 
 ## What it is
 
 Doridori is D-DIN, glyph for glyph, under the new names, plus the letters
 Polish and Turkish need and D-DIN lacks, in every style. Version 1.000 was
 the renamed D-DIN alone; version 1.100 adds Ą ą Ć ć Ę ę Ł ł Ń ń Ś ś Ź ź Ż ż
-and Ğ ğ İ Ş ş (D-DIN already had Ó ó, Ç ç, Ö ö, Ü ü and ı).
+and Ğ ğ İ Ş ş (D-DIN already had Ó ó, Ç ç, Ö ö, Ü ü and ı). Version 1.200
+adds the sixteen Cyrillic capitals the Russian and Ukrainian jail signs
+spell, А В Г З И К М Н О Р Т У Ц Ь Ю Я: a start on Cyrillic, not yet the
+alphabet.
 
 | Family | Styles | From |
 | --- | --- | --- |
@@ -31,9 +34,10 @@ and Ğ ğ İ Ş ş (D-DIN already had Ó ó, Ç ç, Ö ö, Ü ü and ı).
 
 ## What was added, and how
 
-Every glyph D-DIN has is untouched. Each new letter is a composite of the
-style's own letter and a mark, so it is drawn and hinted exactly as D-DIN
-draws its base; `build.py` measures each style and places the marks itself.
+Every glyph D-DIN has is untouched. Each new Latin letter is a composite of
+the style's own letter and a mark, so it is drawn and hinted exactly as
+D-DIN draws its base; `build.py` measures each style and places the marks
+itself.
 
 | Added | Mark | From |
 | --- | --- | --- |
@@ -50,6 +54,22 @@ its accented letters, at its own heights (capitals' as high as it raises
 letters kern as their base letters do, and the fonts declare the Latin 2 and
 Turkish code pages.
 
+The Cyrillic capitals are D-DIN's own letters and strokes, measured in each
+style; in the italics they are turned and mirrored upright, then slanted
+again, so they lean as the rest do.
+
+| Added | From |
+| --- | --- |
+| А В К М Н О Р Т | D-DIN's A B K M H O P T, as components |
+| З | D-DIN's three, as a component |
+| Г Ь | D-DIN's L and P, turned over |
+| И Я | D-DIN's N and R, mirrored |
+| У | Y's two arms, measured: the right one runs on, as wide, down to the baseline, the left one ends inside it |
+| Ц | H's stems on E's foot bar, which reaches 0.45 of a stem past the right stem, where a tail 0.85 of a stem wide hangs as deep as Q's tail |
+| Ю | H's left stem and crossbar, the crossbar showing 0.6 of a stem before D-DIN's O |
+
+Г kerns as F, И as N and У as Y; the others as their Latin twins.
+
 ## Use
 
 `fonts/` has every style as TTF (apps and games) and WOFF2 (the web):
@@ -61,7 +81,7 @@ Turkish code pages.
 To build them again from the unmodified D-DIN files in `upstream/`:
 
 ```sh
-pip install fonttools brotli pillow
+pip install fonttools skia-pathops brotli pillow
 python3 build.py       # fonts/Doridori*.{ttf,woff2}
 python3 specimen.py    # specimen.png, from the built fonts
 ```

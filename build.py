@@ -26,6 +26,17 @@ Every style gains, from its own outlines and marks:
   Ł ł               the letter with a slanted bar, as thick as the hyphen,
                     across its stem
 
+and the Cyrillic capitals of the Russian and Ukrainian jail signs of Escape
+from Montegrande (ТЮРЬМА ОКРУГА, В'ЯЗНИЦЯ ОКРУГУ), no more:
+
+  А В К М Н О Р Т   the Latin A B K M H O P T themselves
+  З                 D-DIN's own three
+  Г Ь               L and P turned over
+  И Я               N and R mirrored
+  У                 Y's two arms, the right one run on down to the baseline
+  Ц                 H's stems on E's foot bar, with a tail as deep as Q's
+  Ю                 H's left stem and its crossbar, joined to O
+
 Marks above sit where D-DIN sets its own: centred where its accented letters
 centre the acute and the dieresis, at its own heights (capitals as high as
 it raises Ü's dieresis over ü's); in the italics everything follows the
@@ -35,15 +46,19 @@ is left as it is.
   python3 build.py            fonts/Doridori*.{ttf,woff2}
   python3 specimen.py         specimen.png, from the built fonts
 
-Needs fontTools (and brotli for WOFF2): pip install fonttools brotli
+Needs fontTools, skia-pathops (to merge a drawn letter's strokes) and brotli
+(for WOFF2): pip install fonttools skia-pathops brotli
 """
 
 import math
 from copy import deepcopy
 from pathlib import Path
 
+import pathops
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
@@ -51,11 +66,11 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
 HERE = Path(__file__).resolve().parent
 UPSTREAM = HERE / "upstream"
 FONTS = HERE / "fonts"
-VERSION = "1.100"
+VERSION = "1.200"
 COPYRIGHT = "Copyright (c) 2017, Datto Inc. Copyright (c) 2026, explodi."
-# 2026-12-01 00:00 UTC, in seconds since 1904 (the 'head' table's epoch), so a
+# 2026-12-02 00:00 UTC, in seconds since 1904 (the 'head' table's epoch), so a
 # build of the same sources gives the same bytes.
-RELEASED = 3878928000
+RELEASED = 3879014400
 
 # upstream file -> (family, style); the family is what replaces each Reserved Font Name.
 STYLES = {
@@ -100,6 +115,29 @@ OGONEK_STRAIGHT, OGONEK_FROM, OGONEK_TO = 1.2, 150.0, 320.0
 # each side, centred 0.42 of the capital's height up (0.52 of l's x-height).
 STROKE_ANGLE, STROKE_REACH = 28.0, 0.75
 STROKE_HEIGHT = {"L": ("cap", 0.42), "l": ("x", 0.52)}
+# The Cyrillic capitals the jail signs use. Those Cyrillic shares with Latin:
+# (name, Unicode, Latin letter), drawn as that letter.
+CYRILLIC_AS_LATIN = [
+    ("uni0410", 0x0410, "A"), ("uni0412", 0x0412, "B"), ("uni041A", 0x041A, "K"), ("uni041C", 0x041C, "M"),
+    ("uni041D", 0x041D, "H"), ("uni041E", 0x041E, "O"), ("uni0420", 0x0420, "P"), ("uni0422", 0x0422, "T"),
+]
+# The others: (name, Unicode, the Latin letter they kern as, or None).
+CYRILLIC_DRAWN = [
+    ("uni0413", 0x0413, "F"),   # Г
+    ("uni0417", 0x0417, None),  # З
+    ("uni0418", 0x0418, "N"),   # И
+    ("uni0423", 0x0423, "Y"),   # У
+    ("uni0426", 0x0426, None),  # Ц
+    ("uni042C", 0x042C, None),  # Ь
+    ("uni042E", 0x042E, None),  # Ю
+    ("uni042F", 0x042F, None),  # Я
+]
+# Ц's foot bar reaches past its right stem by this share of the stem, where
+# its tail hangs; the tail is this share of a stem wide; the letter keeps this
+# share of H's right side bearing.
+TSE_REACH, TSE_TAIL, TSE_SIDE = 0.45, 0.85, 0.4
+# Ю: the crossbar shows this share of a stem between the stem and the O.
+YU_BAR = 0.6
 # A component placed by its offset, rounded to the grid as D-DIN's are.
 ROUND_XY_TO_GRID, USE_MY_METRICS = 0x0004, 0x0200
 
@@ -406,8 +444,11 @@ def add_letters(style, ogonek_stroke, bar_half):
 
 
 def kern_like_base(font):
-    """Each new letter joins its base letter's kerning: the same classes and pairs."""
+    """Each new letter joins its base letter's kerning: the same classes and pairs.
+    The letters are in the order they were added to the font, as Coverage must be."""
     bases = {name: base for name, _, base, _ in LETTERS}
+    bases.update({name: base for name, _, base in CYRILLIC_AS_LATIN})
+    bases.update({name: base for name, _, base in CYRILLIC_DRAWN if base})
     for lookup in font["GPOS"].table.LookupList.Lookup:
         if lookup.LookupType != 2:
             continue
@@ -438,6 +479,133 @@ def kern_like_base(font):
             # Coverage must stay in glyph order: the new letters come last, in order.
             if table.Format == 1:
                 table.PairSetCount = len(table.PairSet)
+
+
+def merged(draw):
+    """A simple glyph of the contours `draw` makes, overlaps merged into one
+    outline and turned clockwise, as TrueType fills."""
+    path = pathops.Path()
+    draw(path.getPen())
+    path = pathops.simplify(path, clockwise=True)
+    pen = TTGlyphPen(None)
+    path.draw(Cu2QuPen(pen, 1.0))
+    return pen.glyph()
+
+
+def upright(style, name, flip):
+    """Draws the letter's outline moved by `flip`, a function of upright
+    (unslanted) points, slanted again: in the italics a letter turned over or
+    mirrored keeps leaning forward."""
+    slope = style.slope
+    record = DecomposingRecordingPen(style.font.getGlyphSet())
+    style.font.getGlyphSet()[name].draw(record)
+
+    def draw(pen):
+        for op, args in record.value:
+            moved = []
+            for point in args:
+                if point is None:  # a contour of off-curve points only
+                    moved.append(None)
+                    continue
+                u, v = flip(point[0] - slope * point[1], point[1])
+                moved.append((u + slope * v, v))
+            getattr(pen, op)(*moved)
+    return draw
+
+
+def bar_top(style, name):
+    """The top of the letter's foot bar: the highest line its foot spans more
+    than twice a stem."""
+    stem = min(right - left for left, right in style.spans("H", style.cap / 4))
+    y = 1
+    while any(right - left > 2 * stem for left, right in style.spans(name, y + 1)):
+        y += 1
+    return y
+
+
+def add_cyrillic(style):
+    font, slope, cap = style.font, style.slope, style.cap
+    hmtx = font["hmtx"]
+    for name, unicode, latin in CYRILLIC_AS_LATIN:
+        new_glyph(font, name, composite([(latin, 0, 0)]), hmtx[latin][0], unicode)
+
+    # H's stems, upright, and its crossbar's bottom and top.
+    (left0, left1), (right0, right1) = [(a - slope * cap / 4, b - slope * cap / 4) for a, b in style.spans("H", cap / 4)]
+    stem = left1 - left0
+    crossbar = [y for y in range(round(cap * 0.3), round(cap * 0.7)) if len(style.spans("H", y)) == 1]
+    cross0, cross1 = crossbar[0], crossbar[-1] + 1
+
+    def rectangle(pen, u0, y0, u1, y1):
+        draw_contour(pen, clockwise([("on", u0, y0), ("on", u1, y0), ("on", u1, y1), ("on", u0, y1)]), slope)
+
+    def turned(name):
+        # About the letter's own middle, so it stands on the baseline as it did.
+        _, bottom, _, top = style.bounds(name)
+        return upright(style, name, lambda u, y: (u, bottom + top - y))
+
+    # The italics are slanted about a line above the baseline, so upright, a
+    # letter's box sits off the middle of its advance by this much (H's).
+    off_middle = (left0 + right1 - hmtx["H"][0]) / 2
+
+    def mirrored(name):
+        axis = hmtx[name][0] + 2 * off_middle
+        return upright(style, name, lambda u, y: (axis - u, y))
+
+    def u_ye(pen):
+        # Y's arms at two heights: each arm's middle line and half its width, upright.
+        high, low = cap * 0.85, cap * 0.65
+        arms = []
+        for span_high, span_low in zip(style.spans("Y", high), style.spans("Y", low)):
+            m_high = (span_high[0] + span_high[1]) / 2 - slope * high
+            m_low = (span_low[0] + span_low[1]) / 2 - slope * low
+            run = (m_high - m_low) / (high - low)
+            arms.append((m_high - run * high, run, (span_high[1] - span_high[0]) / 2))
+        (l0, l_run, l_half), (r0, r_run, r_half) = arms
+        at = lambda origin, run, y: origin + run * y
+        # The right arm from the capitals' top down to the baseline.
+        right = [("on", at(r0, r_run, 0) - r_half, 0), ("on", at(r0, r_run, 0) + r_half, 0),
+                 ("on", at(r0, r_run, cap) + r_half, cap), ("on", at(r0, r_run, cap) - r_half, cap)]
+        # The left arm down into the right one, cut along its right edge.
+        meets = lambda side: (r0 + r_half - l0 - side * l_half) / (l_run - r_run)
+        y_right, y_left = meets(1), meets(-1)
+        left = [("on", at(l0, l_run, cap) - l_half, cap), ("on", at(l0, l_run, cap) + l_half, cap),
+                ("on", at(l0, l_run, y_right) + l_half, y_right), ("on", at(l0, l_run, y_left) - l_half, y_left)]
+        draw_contour(pen, clockwise(right), slope)
+        draw_contour(pen, clockwise(left), slope)
+
+    foot = bar_top(style, "E")
+    _, tail_bottom, _, _ = style.bounds("Q")
+    reach = stem * TSE_REACH
+
+    def tse(pen):
+        rectangle(pen, left0, 0, left1, cap)
+        rectangle(pen, right0, 0, right1, cap)
+        rectangle(pen, left0, 0, right1 + reach, foot)
+        rectangle(pen, right1 + reach - stem * TSE_TAIL, tail_bottom, right1 + reach, foot)
+
+    # Ю's O: its outer left edge a short bar's length right of the stem.
+    o_left = style.spans("O", (cross0 + cross1) / 2)[0]
+    o_shift = left1 + stem * YU_BAR - (o_left[0] - slope * (cross0 + cross1) / 2)
+    o_stroke_middle = (o_left[0] + o_left[1]) / 2 - slope * (cross0 + cross1) / 2 + o_shift
+
+    def yu(pen):
+        rectangle(pen, left0, 0, left1, cap)
+        rectangle(pen, left0, cross0, o_stroke_middle, cross1)
+        style.font.getGlyphSet()["O"].draw(TransformPen(pen, (1, 0, 0, 1, o_shift, 0)))
+
+    drawn = {
+        "uni0413": (merged(turned("L")), hmtx["L"][0]),
+        "uni0417": (composite([("three", 0, 0)]), hmtx["three"][0]),
+        "uni0418": (merged(mirrored("N")), hmtx["N"][0]),
+        "uni0423": (merged(u_ye), hmtx["Y"][0]),
+        "uni0426": (merged(tse), round(right1 + reach + (hmtx["H"][0] - right1) * TSE_SIDE)),
+        "uni042C": (merged(turned("P")), hmtx["P"][0]),
+        "uni042E": (merged(yu), round(o_shift + hmtx["O"][0])),
+        "uni042F": (merged(mirrored("R")), hmtx["R"][0]),
+    }
+    for name, unicode, _ in CYRILLIC_DRAWN:
+        glyph, advance = drawn[name]
+        new_glyph(font, name, glyph, advance, unicode)
 
 
 def rename(font: TTFont, family: str, style: str) -> None:
@@ -476,6 +644,7 @@ def build(source: str) -> TTFont:
     ogonek_stroke = add_marks(style)
     bar_half = add_stroke_bar(style)
     offsets = add_letters(style, ogonek_stroke, bar_half)
+    add_cyrillic(style)
     kern_like_base(font)
     os2 = font["OS/2"]
     os2.recalcUnicodeRanges(font)

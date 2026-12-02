@@ -8,11 +8,27 @@ Basic font information
 Doridori is D-DIN, Datto Inc.'s open revival of DIN 1451 (design Charles Nix,
 Monotype), renamed because D-DIN, D-DIN Condensed and D-DIN Expanded are
 Reserved Font Names: Doridori, Doridori Condensed and Doridori Expanded, with
-the letters Polish and Turkish need and D-DIN lacks. Licensed under the
+the letters Polish and Turkish need and D-DIN lacks, and the Cyrillic
+capitals of Escape from Montegrande's Russian and Ukrainian jail signs.
+Licensed under the
 SIL Open Font License 1.1 (OFL.txt). D-DIN's own FONTLOG is in upstream/.
 
 ChangeLog
 ---------
+2026-12-02 (explodi) Doridori version 1.200
+- Added to every style, by build.py from the style's own outlines, the
+  Cyrillic capitals the Russian and Ukrainian jail signs of Escape from
+  Montegrande spell (ТЮРЬМА ОКРУГА, В'ЯЗНИЦЯ ОКРУГУ), and no others:
+  А В К М Н О Р Т as composites of A B K M H O P T, З of three; Г and Ь are
+  L and P turned over, И and Я N and R mirrored (upright in the italics,
+  then slanted again); У is Y's two arms, the right one run on down to the
+  baseline; Ц is H's stems on E's foot bar with a tail as deep as Q's; Ю is
+  H's left stem and crossbar joined to O. Drawn strokes are merged into one
+  outline with skia-pathops.
+- Г kerns as F, И as N, У as Y, and А В К М Н О Р Т as their Latin twins.
+- Fixed head.modified (2026-12-02).
+- No glyph of D-DIN's was changed.
+
 2026-12-01 (explodi) Doridori version 1.100
 - Added to every style, by build.py from the style's own outlines:
   Ą ą Ć ć Ę ę Ł ł Ń ń Ś ś Ź ź Ż ż (Polish) and Ğ ğ İ Ş ş (Turkish), each a
